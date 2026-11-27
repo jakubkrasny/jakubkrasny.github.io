@@ -8,6 +8,27 @@
   var api={shift:0,target:0,boost:0,boostTarget:0,scroll:0,ready:false,setTarget:function(v){api.target=v},setBoost:function(v){api.boostTarget=v},frame:function(){}};
   window.Aurora=api;
   if(!cv) return;
+  if(root.classList.contains('calm')) return; /* CSS gradient stačí; shader se nekompiluje */
+  var started=false;
+  function boot(){
+    if(started)return;started=true;
+    startGL();
+  }
+  api.start=boot;
+  /* Kompilace shaderu je na softwarovém GPU drahá — až po prvním vykreslení textu (LCP),
+     nebo hned při pohybu myši / scrollu, ať pozadí přijde, jakmile ho návštěvník „aktivuje“. */
+  function arm(){
+    var go=function(){requestAnimationFrame(function(){setTimeout(boot,0)})};
+    addEventListener('pointerdown',go,{once:true,passive:true});
+    addEventListener('pointermove',go,{once:true,passive:true});
+    addEventListener('scroll',go,{once:true,passive:true});
+    addEventListener('keydown',go,{once:true,passive:true});
+    addEventListener('touchstart',go,{once:true,passive:true});
+    /* Bez časového spouštěče: kompilace shaderu je dlouhý úkol a nesmí zdržet LCP.
+       CSS gradient je vidět hned; živá aurora naskočí při prvním pohybu nebo scrollu. */
+  }
+  if(document.readyState==='complete')arm();else addEventListener('load',arm);
+  function startGL(){
   var gl=cv.getContext('webgl',{antialias:false,alpha:false,depth:false,stencil:false,powerPreference:'low-power',preserveDrawingBuffer:false});
   if(!gl) return;
 
@@ -108,9 +129,7 @@
   document.addEventListener('visibilitychange',function(){if(document.hidden){running=false}else api.wake()});
   addEventListener('scroll',function(){api.scroll=scrollY/Math.max(1,document.documentElement.scrollHeight-innerHeight);if(calm())draw(performance.now())},{passive:true});
 
-  // první snímek až po načtení (poster = CSS gradient se zobrazí hned)
   function go(){draw(performance.now());wrap.classList.add('is-live');api.ready=true;if(!calm())requestAnimationFrame(loop);else running=false}
-  // start až po načtení a krátké pauze (CSS gradient je mezitím vidět), ať shader nebrzdí první vykreslení
-  function later(){var d=mobile?1400:250;setTimeout(function(){(window.requestIdleCallback||function(f){f()})(function(){requestAnimationFrame(go)},{timeout:1200})},d)}
-  if(document.readyState==='complete')later();else addEventListener('load',later);
+  go();
+  } /* startGL */
 })();

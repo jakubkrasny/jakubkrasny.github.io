@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="cs">
 <head>
 <meta charset="utf-8">
@@ -133,7 +133,8 @@
         <p class="sec-lead">Jedna hodina, online, zdarma. Žádný závazek: rezervace platí, až vám zavolám a&nbsp;termín potvrdím. Na hovoru jdeme na vaše úkoly, ne na obecnou přednášku.</p>
       </header>
 
-      <ol class="timeline" id="timeline">
+      <div class="timeline-wrap" id="timeline">
+      <ol class="timeline">
         <li class="step reveal">
           <span class="step-num" aria-hidden="true">01</span>
           <h3>Vyberete si termín</h3>
@@ -149,8 +150,9 @@
           <h3>60&nbsp;minut online na vašich úkolech</h3>
           <p>Probereme, kde ztrácíte nejvíc času, a&nbsp;živě vám ukážu, jak s&nbsp;tím AI pomůže.</p>
         </li>
-        <svg class="timeline-line" aria-hidden="true" preserveAspectRatio="none" viewBox="0 0 1000 4"><path d="M0 2 H1000"/></svg>
       </ol>
+        <svg class="timeline-line" aria-hidden="true" preserveAspectRatio="none" viewBox="0 0 1000 4"><path d="M0 2 H1000"/></svg>
+      </div>
 
       <div class="takeaways reveal">
         <h3>Co se na hovoru stane</h3>
@@ -285,13 +287,12 @@
   <section class="section" id="kdo-jsem">
     <div class="wrap who-grid">
       <figure class="portrait reveal">
-        <!-- Portrét: AI retuš Jakubovy skutečné fotky (web-foto/edit-4/3-tri-ctvrte-okenni-svetlo.jpg), pozadí odstraněno.
-             Fotka je vidět vždy (bez JS, bez WebGL, v klidné verzi). Částice (img/portret-castice.webp) se nad ní složí a pak ji odkryjí.
-             [OVĚŘIT – Jakub] Chceš u portrétu drobný popisek „retušováno pomocí AI“? Teď tam není. -->
+        <!-- Portrét: AI retuš Jakubovy skutečné fotky (edit-4/3-tri-ctvrte-okenni-svetlo.jpg), pozadí odstraněno.
+             Bez viditelného popisku o retuši (rozhodnutí 27. 11. 2026). Fotka je vidět vždy; částice se složí a pak ji odkryjí. -->
         <picture>
           <source type="image/avif" srcset="img/portret-480.avif 480w, img/portret-720.avif 720w, img/portret-960.avif 960w, img/portret-1200.avif 1200w" sizes="(max-width: 900px) min(460px, calc(100vw - 40px)), (max-width: 1240px) 44vw, 540px">
           <source type="image/webp" srcset="img/portret-480.webp 480w, img/portret-720.webp 720w, img/portret-960.webp 960w, img/portret-1200.webp 1200w" sizes="(max-width: 900px) min(460px, calc(100vw - 40px)), (max-width: 1240px) 44vw, 540px">
-          <img class="portrait-photo" src="img/portret-720.jpg" srcset="img/portret-480.jpg 480w, img/portret-720.jpg 720w, img/portret-960.jpg 960w, img/portret-1200.jpg 1200w" sizes="(max-width: 900px) min(460px, calc(100vw - 40px)), (max-width: 1240px) 44vw, 540px" alt="Jakub Krásný v tmavomodrém saku a bílém tričku se usmívá do objektivu" width="1200" height="1500" loading="lazy" decoding="async">
+          <img class="portrait-photo" src="img/portret-720.jpg" srcset="img/portret-480.jpg 480w, img/portret-720.jpg 720w, img/portret-960.jpg 960w, img/portret-1200.jpg 1200w" sizes="(max-width: 900px) min(460px, calc(100vw - 40px)), (max-width: 1240px) 44vw, 540px" alt="Jakub Krásný v tmavomodrém saku a bílém tričku se usmívá do objektivu" width="1200" height="1440" loading="lazy" decoding="async">
         </picture>
         <canvas id="portrait" data-src="img/portret-castice.webp" aria-hidden="true"></canvas>
       </figure>
@@ -301,7 +302,7 @@
         <p class="sec-lead reveal">Jsem obchodník a&nbsp;vedoucí obchodního týmu v&nbsp;Everbotu. Na schůzkách s&nbsp;českými firmami se dívám, jak opravdu pracují, a&nbsp;ukazuji, co jim AI zjednoduší hned. Žádná teorie ze slidů.</p>
         <!-- [DOPLNIT – Jakub] 2–4 ověřitelná fakta o tobě (např. od kdy v Everbotu, s jakými obory pracuješ, odkaz na LinkedIn). Nic nevymýšlím. -->
         <figure class="who-quote reveal">
-          <blockquote>„…pan Krásný pravidelně volá a&nbsp;ptá se, jak jsem spokojená a&nbsp;co by ještě pro mě mohli udělat. A&nbsp;taková péče se cení zlatem.“</blockquote>
+          <blockquote>„Pan Krásný pravidelně volá a&nbsp;ptá se, jak jsem spokojená a&nbsp;co by ještě pro mě mohli udělat. A&nbsp;taková péče se cení zlatem.“</blockquote>
           <figcaption>Petra Matušková · e-shop U&nbsp;Matušků · recenze na Googlu</figcaption>
         </figure>
         <p class="partner reveal">Nezávislý obchodní partner Everbot s.r.o.</p>
@@ -318,8 +319,8 @@
             <source type="image/webp" srcset="img/stanek-480.webp 480w, img/stanek-800.webp 800w, img/stanek-1200.webp 1200w" sizes="(max-width: 900px) calc(100vw - 40px), 440px">
             <img src="img/stanek-800.jpg" srcset="img/stanek-480.jpg 480w, img/stanek-800.jpg 800w, img/stanek-1200.jpg 1200w" sizes="(max-width: 900px) calc(100vw - 40px), 440px" alt="Selfie Jakuba Krásného u stánku Everbotu. Na stánku je nápis „Everbot mění způsob, jakým pracujete s AI“, vedle stojí vlajka Everbot." width="1200" height="1206" loading="lazy" decoding="async">
           </picture>
-          <figcaption>U&nbsp;stánku Everbotu. Skutečná fotka, bez úprav AI.</figcaption>
-          <!-- [DOPLNIT – Jakub] Název akce a rok do popisku (např. „U stánku Everbotu na …, 2026“). Nevím, kde fotka vznikla. -->
+          <figcaption>U&nbsp;stánku Everbotu</figcaption>
+          <!-- [DOPLNIT – interní] Volitelně doplnit název akce a rok. Na webu zůstává jen „U stánku Everbotu“. -->
         </figure>
         <div class="field-copy">
           <p class="eyebrow">Jak pracuji</p>
@@ -443,12 +444,12 @@
     <div class="wrap faq-grid">
       <header class="sec-head reveal">
         <p class="eyebrow">Než si vyberete termín</p>
-        <h2>Na čem to obvykle stojí.</h2>
+        <h2>Otázky, které padají nejčastěji.</h2>
         <p class="sec-lead">Nenašli jste odpověď? Zavolejte na <a href="tel:+420733173863">+420&nbsp;733&nbsp;173&nbsp;863</a> nebo napište na <a href="mailto:jakub.krasny@everbot.ai">jakub.krasny@everbot.ai</a>.</p>
       </header>
       <div class="faq">
         <details class="reveal" open>
-          <summary>Je to zdarma a&nbsp;zaváže mě termín?</summary>
+          <summary>Je to zdarma? Zaváže mě termín?</summary>
           <p>Konzultace je zdarma a&nbsp;bez závazku. Rezervace platí až po mém potvrzení, předtím vám zavolám.</p>
         </details>
         <details class="reveal">
@@ -464,7 +465,7 @@
           <p>Nic zvláštního. Začneme tím, čím se zabýváte a&nbsp;kde ztrácíte nejvíc času. Když budete mít po ruce konkrétní úkol, ukážu vám to rovnou na něm.</p>
         </details>
         <details class="reveal">
-          <summary>Už máme ChatGPT nebo Gemini.</summary>
+          <summary>Už máme ChatGPT nebo Gemini?</summary>
           <p>Everbot dává víc modelů, šablony, grafiku, video a&nbsp;českou podporu na jedno místo. Na everbot.ai uvádějí, že se jejich modely neučí na datech zákazníků, na rozdíl od aplikací typu ChatGPT. Rozdíl uvidíte na svém úkolu.</p>
         </details>
         <details class="reveal">
@@ -486,7 +487,7 @@
         <div>
           <p class="eyebrow">Ještě před hovorem</p>
           <h2>Vyzkoušejte si Everbot zdarma.</h2>
-          <p>Založte si registraci zdarma a&nbsp;pár věcí si projděte sami. Na konzultaci pak půjdeme rovnou k&nbsp;vašim potřebám.</p>
+          <p>Založte si registraci zdarma a&nbsp;Everbot si vyzkoušejte sami. Na konzultaci pak půjdeme rovnou k&nbsp;tomu, co řešíte.</p>
         </div>
         <a class="btn-ghost" href="https://app.everbot.ai/register" target="_blank" rel="noopener noreferrer">Registrace zdarma<span class="sr-only"> (otevře se na nové kartě)</span></a>
       </div>
@@ -542,10 +543,10 @@
   <div class="player-ratio"><iframe id="player-frame" title="Přehrávač videorecenze" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
 </dialog>
 
-<div class="dock" id="dock">
+<aside class="dock" id="dock" aria-label="Rychlá rezervace konzultace">
   <p>Konzultace zdarma · 60&nbsp;min</p>
   <a class="btn btn-sm" href="#rezervace"><span>Rezervovat</span></a>
-</div>
+</aside>
 
 <script src="vendor/gsap.min.js" defer></script>
 <script src="vendor/ScrollTrigger.min.js" defer></script>

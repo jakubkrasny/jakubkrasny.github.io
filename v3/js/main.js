@@ -182,7 +182,7 @@
         .to(hub,{opacity:1,scale:1,y:0,duration:1},1.4)
         .to(chips,{x:function(i,c){return -c.offsetWidth/2},y:function(i,c){return -c.offsetHeight/2},scale:.35,opacity:0,rotation:0,filter:'saturate(1)',duration:1.2,stagger:.05},1.5)
         .to(hubLis,{opacity:1,x:0,duration:.6,stagger:.12},2.3)
-        .to(hours,{opacity:.35,duration:.6},2.3)
+        .to(hours,{opacity:.88,duration:.6},2.3)
         .to(mins,{opacity:1,y:0,duration:.8},2.4)
         .to({}, {duration:.6});
     }
