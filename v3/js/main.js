@@ -77,37 +77,6 @@
     });
   }
 
-  /* ---------- Živé okno v úvodu (pocta efektu 4) ---------- */
-  var demo=$('.hero-demo');
-  if(demo&&!calm()){
-    var prompts=[
-      {q:'Kde nám AI ve firmě ušetří nejvíc času?',items:['Nabídky a e-maily klientům','Zápisy a úkoly z porad','Texty a grafika pro marketing']},
-      {q:'Připrav nabídku pro nového klienta.',items:['Shrnu, co klient potřebuje','Navrhnu strukturu a text','Vy jen doladíte a pošlete']},
-      {q:'Potřebuji vizuál k příspěvku na LinkedIn.',items:['Návrh textu příspěvku','Obrázek podle zadání','Varianty k výběru']}
-    ];
-    var models=['Claude','GPT','Gemini'];
-    var typed=$('#typed'),bot=$('#bot'),lis=$$('li',bot),end=$('.bot-end',bot),mn=$('#model-name');
-    demo.classList.add('is-anim');
-    var pi=0,timers=[];
-    function later(fn,ms){timers.push(setTimeout(fn,ms))}
-    function run(){
-      var p=prompts[pi%prompts.length];pi++;
-      bot.classList.remove('show');lis.forEach(function(l){l.classList.remove('show')});end.classList.remove('show');
-      later(function(){mn.classList.add('swap');later(function(){mn.textContent=models[(pi-1)%models.length];mn.classList.remove('swap')},250)},0);
-      typed.textContent='';var c=0;
-      (function type(){if(c<=p.q.length){typed.textContent=p.q.slice(0,c++);later(type,24+Math.random()*30)}else{
-        lis.forEach(function(l,i){l.textContent=p.items[i]});
-        later(function(){bot.classList.add('show')},350);
-        lis.forEach(function(l,i){later(function(){l.classList.add('show')},700+i*320)});
-        later(function(){end.classList.add('show')},700+lis.length*320+200);
-        later(run,7600);
-      }})();
-    }
-    // spustit až po vykreslení nadpisu; text vlevo je vidět okamžitě
-    later(run,500);
-    document.addEventListener('visibilitychange',function(){if(document.hidden){timers.forEach(clearTimeout);timers=[]}else{later(run,400)}});
-  }
-
   /* ---------- Marquee ---------- */
   $$('[data-marquee]').forEach(function(m){if(calm())return;var ul=m.querySelector('ul');var clone=ul.innerHTML;ul.innerHTML+=clone+clone+clone;$$('li',ul).forEach(function(li,i){if(i>=ul.children.length/4)li.setAttribute('aria-hidden','true')});m.classList.add('run')});
 
@@ -152,6 +121,12 @@
       window.__lenis=lenis;
     }
     if(calm())return;
+
+    // Everbot okna: hloubka a náklon při scrollu
+    var show=$('.ebx--show');
+    if(show){gsap.fromTo(show,{rotationX:mobile?8:16,scale:mobile?.96:.92,y:mobile?20:50,transformOrigin:'50% 0%'},{rotationX:0,scale:1,y:0,ease:'none',scrollTrigger:{trigger:'.ebx-stage--show',start:'top 98%',end:'top 30%',scrub:.6}})}
+    var hst=$('.ebx-stage--hero');
+    if(hst&&!mobile){gsap.to(hst,{rotationX:10,y:60,scale:.96,transformOrigin:'50% 100%',ease:'none',scrollTrigger:{trigger:'#uvod',start:'top top',end:'bottom top',scrub:.5}})}
 
     // čára časové osy
     var line=$('.timeline-line path');
