@@ -36,12 +36,27 @@
     var scripts=SCRIPTS[kind]||SCRIPTS.hero;
     scripts.forEach(function(s){if(!s.p)s.p=userP.textContent;if(!s.a)s.a=md.innerHTML});
     var mpOrig=mpIc.innerHTML;
-    // statický konečný stav: posunout vlákno dolů, ať je vidět celá odpověď
-    function settle(){thread.scrollTop=thread.scrollHeight}
+    // Když zadání i odpověď vejdou do okna, držet vlákno nahoře.
+    // Jinak posunout tak, aby byl vidět konec odpovědi.
+    function revealConversation(){
+      var col=q('.eba-col');
+      if(!col){scrollT=0;thread.scrollTop=0;return}
+      // Zadání i odpověď mají zůstat vidět: když se vejdu, držet nahoře.
+      if(thread.scrollHeight<=thread.clientHeight+8||col.offsetHeight<=thread.clientHeight+8){
+        scrollT=0;thread.scrollTop=0;return
+      }
+      var user=q('.eba-user'),act=q('.eba-act')||q('.eba-md')||col;
+      var top=user?Math.max(0,user.offsetTop-8):0;
+      var bottom=act.offsetTop+act.offsetHeight+12;
+      if(bottom-top<=thread.clientHeight){scrollT=top;thread.scrollTop=top;return}
+      scrollT=Math.max(0,Math.min(bottom-thread.clientHeight,thread.scrollHeight-thread.clientHeight));
+      thread.scrollTop=scrollT;
+    }
+    function settle(){revealConversation();setTimeout(revealConversation,80);setTimeout(revealConversation,220)}
     if(calm()){settle();return}
     // hodiny, které běží jen když je okno vidět
     var clock=0,last=0,visible=false,waiters=[],raf=0,scrollT=0,gen=0;
-    function tick(t){if(!last)last=t;var dt=Math.min(250,t-last);last=t;clock+=dt;
+    function tick(t){if(!last)last=t;var dt=Math.min(800,t-last);last=t;clock+=dt;
       for(var i=waiters.length-1;i>=0;i--)if(clock>=waiters[i].at){var w=waiters.splice(i,1)[0];w.fn()}
       var cur=thread.scrollTop;if(Math.abs(scrollT-cur)>.5)thread.scrollTop=cur+(scrollT-cur)*.16;
       raf=visible?requestAnimationFrame(tick):0}
@@ -77,7 +92,7 @@
       var blocks=[];
       for(var i=0;i<words.length;i++){var w=words[i];w.classList.add('on');var li=w.closest('li');if(li&&!li.classList.contains('on'))li.classList.add('on');
         if(i%3===0)follow(w);await wait(32+Math.random()*44+(/[.:,]$/.test(w.textContent)?90:0))}
-      await wait(250);cls('st-done',true);follow(q('.eba-act'));
+      await wait(250);cls('st-done',true);settle();
       if(s.picker&&rows.length){
         await wait(1500);
         cursor.style.transition='none';moveCursor(q('.eba-act'),40,-10);cursor.offsetWidth;cursor.style.transition='';cursor.style.opacity=1;
