@@ -437,6 +437,12 @@ html.calm .bigrow li,html.calm .bigrow li::after,html.calm .bigrow li:hover,html
 .calm-toggle{margin-top:6px;padding:8px 14px;border-radius:999px;border:1px solid var(--line2);background:transparent;color:var(--muted);font:600 13.5px var(--font);cursor:pointer}
 .calm-toggle:hover{color:#fff;border-color:rgba(95,255,156,.5)}
 .calm-toggle[aria-pressed="true"]{color:#03130a;background:var(--mint);border-color:var(--mint)}
+/* fb9: LinkedIn ikona v patičce */
+.foot-linkedin{display:inline-grid;place-items:center;width:44px;height:44px;margin:8px 0 0 -11px;color:#e6ecf2;border-radius:12px;text-decoration:none;transition:color .25s,transform .25s var(--ease),box-shadow .25s,background .25s}
+.foot-linkedin svg{width:22px;height:22px;display:block;filter:drop-shadow(0 0 0 transparent);transition:filter .25s}
+.foot-linkedin:hover,.foot-linkedin:focus-visible{color:var(--mint2);transform:scale(1.08);background:rgba(46,243,121,.1);box-shadow:0 0 22px -2px rgba(46,243,121,.55)}
+.foot-linkedin:hover svg,.foot-linkedin:focus-visible svg{filter:drop-shadow(0 0 8px rgba(46,243,121,.85))}
+html.calm .foot-linkedin:hover,html.calm .foot-linkedin:focus-visible{transform:none}
 @media (max-width:860px){.foot{grid-template-columns:1fr}.site-footer{padding-bottom:calc(110px + env(safe-area-inset-bottom))}}
 
 /* ---------- Mobilní dock ---------- */
