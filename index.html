@@ -3,6 +3,29 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>html,body{background:#05070b;margin:0;color:#f4f7fa}</style>
+<script>
+/* Zruš případný service worker a jeho cache, ať Safari neukáže starou stránku. */
+(function(){
+  var n=0,pending=0;
+  function kick(){n=1}
+  function fin(){if(pending===0&&n)location.reload()}
+  if("serviceWorker" in navigator){
+    pending++;
+    navigator.serviceWorker.getRegistrations().then(function(regs){
+      if(regs.length)kick();
+      return Promise.all(regs.map(function(r){return r.unregister()}));
+    }).then(function(){pending--;fin()}).catch(function(){pending--;fin()});
+  }
+  if(window.caches){
+    pending++;
+    caches.keys().then(function(keys){
+      if(keys.length)kick();
+      return Promise.all(keys.map(function(k){return caches.delete(k)}));
+    }).then(function(){pending--;fin()}).catch(function(){pending--;fin()});
+  }
+})();
+</script>
 <meta name="google-site-verification" content="MHGekuvMnqyJSZfPFgibmcAeVlqk45qPI6OyEApIvRg" />
 <meta name="seznam-wmt" content="XAb9vtVINatfPm5zjEokEVCLzSuQOIbL" />
 <link rel="canonical" href="https://jakubkrasny.cz/">
@@ -32,7 +55,7 @@
 <link rel="preload" href="fonts/dm-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/dm-sans-latin-ext.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preconnect" href="https://app.cal.com">
-<link rel="stylesheet" href="css/style.css?v=20261129b">
+<link rel="stylesheet" href="css/style.css?v=20261129c">
 <script>
 /* Klidná verze: systémové nastavení nebo ruční přepínač v patičce */
 (function(){var d=document.documentElement;d.classList.add('js');try{if(localStorage.getItem('calm')==='1')d.classList.add('calm')}catch(e){}if(matchMedia('(prefers-reduced-motion: reduce)').matches)d.classList.add('calm')})();
@@ -683,12 +706,12 @@
   <a class="btn btn-sm" href="#rezervace"><span>Rezervovat</span></a>
 </aside>
 
-<script src="vendor/gsap.min.js" defer></script>
-<script src="vendor/ScrollTrigger.min.js" defer></script>
-<script src="vendor/lenis.min.js" defer></script>
-<script src="js/aurora.js" defer></script>
-<script src="js/ebchat.js" defer></script>
-<script src="js/main.js" defer></script>
+<script src="vendor/gsap.min.js?v=20261129c" defer></script>
+<script src="vendor/ScrollTrigger.min.js?v=20261129c" defer></script>
+<script src="vendor/lenis.min.js?v=20261129c" defer></script>
+<script src="js/aurora.js?v=20261129c" defer></script>
+<script src="js/ebchat.js?v=20261129c" defer></script>
+<script src="js/main.js?v=20261129c" defer></script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "5f0883afde4743748b8652f4876005db"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>
