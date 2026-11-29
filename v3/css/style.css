@@ -336,6 +336,21 @@ html.calm .portrait canvas{display:none}
 .score p:first-child{flex:none;font-size:40px;font-weight:700;letter-spacing:-.03em;line-height:1}
 .score p:first-child span{font-size:18px;color:var(--muted);margin-left:4px}
 .score p:last-child{font-size:14.5px;color:var(--muted)}
+/* pás značek (jen schválené: Kaufland, Shoptet, Adastra) */
+.bigs{margin:28px 0 0;padding:28px 24px 30px;border-radius:var(--r);text-align:center;
+  background:linear-gradient(135deg,rgba(46,243,121,.08),rgba(0,150,233,.08) 48%,rgba(186,64,255,.10));
+  border:1px solid var(--line)}
+.bigs-t{font-size:13.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);margin-bottom:18px}
+.bigrow{display:flex;flex-wrap:wrap;justify-content:center;align-items:stretch;gap:12px 14px}
+.bigrow li{padding:14px 32px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid var(--line2);
+  font-weight:700;font-size:clamp(18px,2vw,24px);letter-spacing:-.02em;color:#e3e9f0;min-width:8.5em;text-align:center;
+  transition:border-color .3s,background .3s}
+.bigrow li:hover{border-color:rgba(95,255,156,.45);background:rgba(46,243,121,.12)}
+@media (max-width:600px){
+  .bigs{padding:22px 14px 22px}
+  .bigrow{gap:8px;width:100%}
+  .bigrow li{flex:1 1 calc(33.33% - 8px);min-width:0;padding:12px 8px;font-size:15.5px}
+}
 @media (max-width:1020px){.videos{grid-template-columns:repeat(2,1fr)}}
 @media (max-width:520px){.videos{grid-template-columns:1fr}.score{flex-direction:column;align-items:flex-start;gap:8px}}
 
