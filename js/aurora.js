@@ -99,8 +99,7 @@
   var scale=mobile?0.42:0.55;
   var W=0,H=0;
   function resize(){
-    /* Aurora je měkká: vyšší než 1,5× DPR nepřidá viditelnou ostrost, jen zatíží GPU (iPhone má 3×). */
-    var dpr=Math.min(window.devicePixelRatio||1,1.5);
+    var dpr=Math.min(window.devicePixelRatio||1,2);
     W=Math.max(2,Math.round(innerWidth*dpr*scale));H=Math.max(2,Math.round(innerHeight*dpr*scale));
     cv.width=W;cv.height=H;gl.viewport(0,0,W,H);gl.uniform2f(U.uRes,W,H);
   }

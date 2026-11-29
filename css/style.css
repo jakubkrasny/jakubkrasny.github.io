@@ -39,7 +39,7 @@ ul,ol{margin:0;padding:0;list-style:none}
 html.calm .grad{animation:none}
 
 /* ---------- Pozadí: aurora ---------- */
-.aurora{position:fixed;inset:0;z-index:-2;pointer-events:none;background:var(--bg);overflow:hidden;contain:strict}
+.aurora{position:fixed;inset:0;z-index:-2;pointer-events:none;background:var(--bg)}
 .aurora canvas{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity 1.2s var(--ease)}
 .aurora.is-live canvas{opacity:1}
 .aurora-fallback{position:absolute;inset:0;
@@ -631,9 +631,8 @@ html,body{overflow-x:clip}
 .eba.is-anim:not(.st-done) .eba-act{opacity:0;transform:translateY(4px)}
 .eba.is-anim .eba-main>*:not(.eba-top),.eba.is-anim .eba-thread{transition:opacity .45s}
 .eba.is-fade .eba-main>*:not(.eba-top),.eba.is-fade .eba-thread{opacity:0;transition:opacity .5s}
-/* plynulost: chat ve vlastní vrstvě, posun vlákna jen transformem */
-.eba.is-anim{will-change:transform}
-.eba.is-anim .eba-col{will-change:transform;transition:transform .5s cubic-bezier(.22,.61,.36,1)}
+/* plynulost: posun vlákna jen transformem (bez trvalé vrstvy – v Safari by text mohl být neostrý) */
+.eba.is-anim .eba-col{transition:transform .5s cubic-bezier(.22,.61,.36,1)}
 .eba-thread{contain:layout paint}
 /* fb1: úvodní okno jako skutečný Everbot (lišta s popisky) */
 .eba-rail--hero{width:156px;padding:10px 6px 8px}

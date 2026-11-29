@@ -42,8 +42,8 @@
     function setScroll(y,instant){
       if(!col)return;y=Math.max(0,Math.round(y));
       if(y===scrollT&&!instant)return;scrollT=y;
-      if(instant){col.style.transition='none';col.style.transform=y?'translate3d(0,'+(-y)+'px,0)':'';col.offsetWidth;col.style.transition=''}
-      else col.style.transform='translate3d(0,'+(-y)+'px,0)';
+      if(instant){col.style.transition='none';col.style.transform=y?'translateY('+(-y)+'px)':'';col.offsetWidth;col.style.transition=''}
+      else col.style.transform='translateY('+(-y)+'px)';
     }
     // Když zadání i odpověď vejdou do okna, držet vlákno nahoře.
     // Jinak posunout tak, aby byl vidět konec odpovědi.
