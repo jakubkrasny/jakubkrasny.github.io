@@ -336,20 +336,36 @@ html.calm .portrait canvas{display:none}
 .score p:first-child{flex:none;font-size:40px;font-weight:700;letter-spacing:-.03em;line-height:1}
 .score p:first-child span{font-size:18px;color:var(--muted);margin-left:4px}
 .score p:last-child{font-size:14.5px;color:var(--muted)}
-/* pás značek (jen schválené: Kaufland, Shoptet, Adastra) */
-.bigs{margin:28px 0 0;padding:28px 24px 30px;border-radius:var(--r);text-align:center;
-  background:linear-gradient(135deg,rgba(46,243,121,.08),rgba(0,150,233,.08) 48%,rgba(186,64,255,.10));
-  border:1px solid var(--line)}
-.bigs-t{font-size:13.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);margin-bottom:18px}
-.bigrow{display:flex;flex-wrap:wrap;justify-content:center;align-items:stretch;gap:12px 14px}
-.bigrow li{padding:14px 32px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid var(--line2);
-  font-weight:700;font-size:clamp(18px,2vw,24px);letter-spacing:-.02em;color:#e3e9f0;min-width:8.5em;text-align:center;
-  transition:border-color .3s,background .3s}
-.bigrow li:hover{border-color:rgba(95,255,156,.45);background:rgba(46,243,121,.12)}
-@media (max-width:600px){
-  .bigs{padding:22px 14px 22px}
-  .bigrow{gap:8px;width:100%}
-  .bigrow li{flex:1 1 calc(33.33% - 8px);min-width:0;padding:12px 8px;font-size:15.5px}
+/* pás značek (jen schválené: Kaufland, Shoptet, Adastra) — oficiální loga, bez deformace */
+.bigs{margin:28px 0 0;padding:30px 24px 32px;border-radius:var(--r);text-align:center;position:relative;overflow:hidden;
+  background:linear-gradient(135deg,rgba(46,243,121,.10),rgba(0,150,233,.08) 48%,rgba(186,64,255,.12));
+  border:1px solid var(--line);box-shadow:0 0 48px -24px rgba(46,243,121,.35)}
+.bigs-t{font-size:13.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);margin-bottom:22px}
+.bigrow{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:16px 22px}
+.bigrow li{position:relative;display:flex;align-items:center;justify-content:center;height:88px;padding:0 28px;
+  border-radius:16px;background:rgba(8,12,18,.45);border:1px solid var(--line2);overflow:hidden;
+  transition:transform .35s var(--ease),border-color .35s,box-shadow .35s,background .35s}
+.bigrow li::after{content:"";position:absolute;inset:-40% -60%;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.16) 50%,transparent 65%);
+  transform:translateX(-60%);pointer-events:none;animation:brandShine 5.5s ease-in-out infinite}
+.bigrow li:nth-child(2)::after{animation-delay:1.6s}
+.bigrow li:nth-child(3)::after{animation-delay:3.2s}
+.bigrow img{height:40px;width:auto;max-width:100%;object-fit:contain;object-position:center;display:block;flex:none;
+  transition:filter .35s var(--ease),transform .35s var(--ease)}
+.bigrow li:hover{transform:translateY(-5px);border-color:rgba(95,255,156,.5);
+  background:rgba(16,24,34,.72);
+  box-shadow:0 16px 36px -16px rgba(46,243,121,.55),0 0 28px -8px rgba(186,64,255,.45)}
+.bigrow li:hover img{transform:scale(1.04);filter:drop-shadow(0 0 10px rgba(95,255,156,.35))}
+@keyframes brandShine{0%,55%{transform:translateX(-60%)}80%,100%{transform:translateX(60%)}}
+html.calm .bigrow li,html.calm .bigrow li::after,html.calm .bigrow li:hover,html.calm .bigrow li:hover img{animation:none;transform:none;filter:none}
+@media (prefers-reduced-motion:reduce){
+  .bigrow li,.bigrow li::after,.bigrow img{animation:none!important;transition:none}
+  .bigrow li:hover,.bigrow li:hover img{transform:none}
+}
+@media (max-width:720px){
+  .bigs{padding:22px 16px 20px}
+  .bigrow{flex-direction:column;gap:10px;width:100%}
+  .bigrow li{width:100%;height:76px;padding:0 18px}
+  .bigrow img{height:36px;max-width:min(240px,86%)}
 }
 @media (max-width:1020px){.videos{grid-template-columns:repeat(2,1fr)}}
 @media (max-width:520px){.videos{grid-template-columns:1fr}.score{flex-direction:column;align-items:flex-start;gap:8px}}
