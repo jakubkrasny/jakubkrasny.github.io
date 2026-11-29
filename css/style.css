@@ -39,7 +39,7 @@ ul,ol{margin:0;padding:0;list-style:none}
 html.calm .grad{animation:none}
 
 /* ---------- Pozadí: aurora ---------- */
-.aurora{position:fixed;inset:0;z-index:-2;pointer-events:none;background:var(--bg)}
+.aurora{position:fixed;inset:0;z-index:-2;pointer-events:none;background:var(--bg);overflow:hidden;contain:strict}
 .aurora canvas{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity 1.2s var(--ease)}
 .aurora.is-live canvas{opacity:1}
 .aurora-fallback{position:absolute;inset:0;
@@ -73,10 +73,10 @@ html.calm .spot{display:none}
 .btn-ghost:hover::after{transform:translateX(3px)}
 
 /* ---------- Hlavička ---------- */
-.site-header{position:fixed;inset:0 0 auto;z-index:50;padding:14px 0;transition:padding .35s var(--ease)}
+.site-header{position:fixed;inset:0 0 auto;z-index:50;padding:14px 0;transition:transform .35s var(--ease)}
 .site-header .bar{display:flex;align-items:center;gap:24px;height:64px;border-radius:999px;padding:0 10px 0 22px;max-width:calc(var(--wrap) - 2*var(--pad) + 32px);
   background:rgba(8,12,18,.42);border:1px solid var(--line);backdrop-filter:blur(18px) saturate(140%);-webkit-backdrop-filter:blur(18px) saturate(140%);transition:background .35s,height .35s var(--ease)}
-.site-header.is-scrolled{padding:10px 0}
+.site-header.is-scrolled{transform:translateY(-4px)}
 .site-header.is-scrolled .bar{background:rgba(8,12,18,.72);height:58px}
 .brand{display:flex;align-items:center;gap:14px;text-decoration:none;min-width:0}
 .brand img{width:108px;height:auto}
@@ -95,8 +95,10 @@ html.calm .spot{display:none}
 .hero-grid{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);gap:clamp(28px,5vw,72px);align-items:center}
 .badge{display:inline-flex;align-items:center;gap:10px;padding:8px 16px 8px 12px;border-radius:999px;font-size:14.5px;font-weight:600;color:#dfffea;
   background:rgba(46,243,121,.09);border:1px solid rgba(95,255,156,.32);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
-.badge .dot{width:8px;height:8px;border-radius:50%;background:var(--mint);box-shadow:0 0 0 0 rgba(46,243,121,.7);animation:ping 2.2s infinite}
-@keyframes ping{70%{box-shadow:0 0 0 10px rgba(46,243,121,0)}100%{box-shadow:0 0 0 0 rgba(46,243,121,0)}}
+.badge .dot{position:relative;width:8px;height:8px;border-radius:50%;background:var(--mint)}
+/* pulz jako box-shadow, ale jen transform+opacity (kompozitor, bez překreslování v každém snímku) */
+.badge .dot::after{content:"";position:absolute;inset:0;border-radius:50%;background:rgb(46,243,121);opacity:.7;animation:ping 2.2s infinite}
+@keyframes ping{70%{transform:scale(3.5);opacity:0}100%{transform:none;opacity:0}}
 .hero h1{margin:26px 0 24px;font-size:clamp(42px,6.4vw,96px);line-height:.98;letter-spacing:-.045em;font-weight:700}
 .hero h1 em{display:inline}
 .lead{max-width:36em;font-size:clamp(17px,1.35vw,20px);color:#c9d2dc;line-height:1.55}
@@ -113,6 +115,7 @@ html.calm .spot{display:none}
 .ticks li::before{content:"";width:16px;height:16px;border-radius:50%;background:rgba(46,243,121,.16) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8.5l2.5 2.5L12 5.5' fill='none' stroke='%232ef379' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/12px no-repeat}
 /* rozdělený nadpis – slova jen přijedou, text je v HTML a čitelný hned */
 .split .w{display:inline-block;will-change:transform}
+.anim-pause,.anim-pause *,.anim-pause *::before,.anim-pause *::after{animation-play-state:paused!important}
 html.js:not(.calm) .split .w{animation:wordIn .9s var(--ease) both;animation-delay:calc(var(--i) * 45ms)}
 @keyframes wordIn{from{transform:translateY(.35em);opacity:.0;filter:blur(8px)}to{transform:none;opacity:1;filter:none}}
 
@@ -120,7 +123,8 @@ html.js:not(.calm) .split .w{animation:wordIn .9s var(--ease) both;animation-del
 .hero-demo{position:relative;perspective:1200px}
 .orb{position:absolute;z-index:1;width:70%;aspect-ratio:1;right:-12%;top:-18%;border-radius:50%;background:radial-gradient(circle at 35% 35%,rgba(95,255,156,.55),rgba(0,150,233,.25) 45%,rgba(186,64,255,.0) 70%);filter:blur(30px);animation:float 10s ease-in-out infinite alternate}
 @keyframes float{to{transform:translate(-30px,40px) scale(1.08)}}
-html.calm .orb,html.calm .badge .dot{animation:none}
+html.calm .orb,html.calm .badge .dot,html.calm .badge .dot::after{animation:none}
+html.calm .badge .dot::after{opacity:0}
 .scroll-cue{position:absolute;left:50%;bottom:26px;width:26px;height:42px;margin-left:-13px;border-radius:14px;border:1.5px solid var(--line2)}
 .scroll-cue span{position:absolute;left:50%;top:8px;width:4px;height:8px;margin-left:-2px;border-radius:2px;background:var(--mint);animation:cue 1.8s var(--ease) infinite}
 @keyframes cue{60%{transform:translateY(12px);opacity:0}100%{opacity:0}}
@@ -582,7 +586,8 @@ html,body{overflow-x:clip}
 .eba-in{position:relative;min-height:22px;padding:0 2px 10px;font-size:13.5px;line-height:1.55;color:#1f2328}
 .eba-ph{color:#8a9096}
 .eba.has-text .eba-ph,.eba.is-typing .eba-ph{display:none}
-.eba.is-typing .eba-typed::after{content:"";display:inline-block;width:1.5px;height:1.05em;margin-left:1px;vertical-align:-2px;background:#1f2328;animation:blink 1s steps(2) infinite}
+.eba.is-typing .eba-typed::after{content:"";display:inline-block;width:1.5px;height:1.05em;margin-left:1px;vertical-align:-2px;background:#1f2328;animation:ebaBlink 1s step-end infinite}
+@keyframes ebaBlink{50%{opacity:0}}
 .eba-row{display:flex;align-items:center;gap:12px;color:#3a4046}
 .eba-mp{display:inline-flex;align-items:center;gap:7px;height:30px;padding:0 10px;border-radius:10px;background:#f1f4f7;font-size:13px;font-weight:500;color:#1f2328;transition:background .2s}
 .eba-mp .ic{width:15px;height:15px}.eba-mp>.ic:last-child{width:13px;height:13px}
@@ -624,7 +629,12 @@ html,body{overflow-x:clip}
 .eba.st-sent .eba-ans{opacity:0}
 .eba.st-ans .eba-ans{opacity:1}
 .eba.is-anim:not(.st-done) .eba-act{opacity:0;transform:translateY(4px)}
+.eba.is-anim .eba-main>*:not(.eba-top),.eba.is-anim .eba-thread{transition:opacity .45s}
 .eba.is-fade .eba-main>*:not(.eba-top),.eba.is-fade .eba-thread{opacity:0;transition:opacity .5s}
+/* plynulost: chat ve vlastní vrstvě, posun vlákna jen transformem */
+.eba.is-anim{will-change:transform}
+.eba.is-anim .eba-col{will-change:transform;transition:transform .5s cubic-bezier(.22,.61,.36,1)}
+.eba-thread{contain:layout paint}
 /* fb1: úvodní okno jako skutečný Everbot (lišta s popisky) */
 .eba-rail--hero{width:156px;padding:10px 6px 8px}
 .eba-rail--hero .eba-rail-top{padding:2px 6px 12px}.eba-rail--hero .eba-rail-top img{width:80px;height:auto}

@@ -36,42 +36,54 @@
     var scripts=SCRIPTS[kind]||SCRIPTS.hero;
     scripts.forEach(function(s){if(!s.p)s.p=userP.textContent;if(!s.a)s.a=md.innerHTML});
     var mpOrig=mpIc.innerHTML;
+    // Posun vlákna: transform na .eba-col (kompozitor, bez překreslování a bez čtení scrollTop v každém snímku).
+    var col=q('.eba-col'),scrollT=0;
+    function maxScroll(){return col?Math.max(0,col.offsetHeight-thread.clientHeight):0}
+    function setScroll(y,instant){
+      if(!col)return;y=Math.max(0,Math.round(y));
+      if(y===scrollT&&!instant)return;scrollT=y;
+      if(instant){col.style.transition='none';col.style.transform=y?'translate3d(0,'+(-y)+'px,0)':'';col.offsetWidth;col.style.transition=''}
+      else col.style.transform='translate3d(0,'+(-y)+'px,0)';
+    }
     // Když zadání i odpověď vejdou do okna, držet vlákno nahoře.
     // Jinak posunout tak, aby byl vidět konec odpovědi.
-    function revealConversation(){
-      var col=q('.eba-col');
-      if(!col){scrollT=0;thread.scrollTop=0;return}
-      // Zadání i odpověď mají zůstat vidět: když se vejdu, držet nahoře.
-      if(thread.scrollHeight<=thread.clientHeight+8||col.offsetHeight<=thread.clientHeight+8){
-        scrollT=0;thread.scrollTop=0;return
-      }
+    function revealConversation(instant){
+      if(!col){setScroll(0,instant);return}
+      var th=thread.clientHeight,ch=col.offsetHeight;
+      if(ch<=th+8){setScroll(0,instant);return}
       var user=q('.eba-user'),act=q('.eba-act')||q('.eba-md')||col;
       var top=user?Math.max(0,user.offsetTop-8):0;
       var bottom=act.offsetTop+act.offsetHeight+12;
-      if(bottom-top<=thread.clientHeight){scrollT=top;thread.scrollTop=top;return}
-      scrollT=Math.max(0,Math.min(bottom-thread.clientHeight,thread.scrollHeight-thread.clientHeight));
-      thread.scrollTop=scrollT;
+      if(bottom-top<=th){setScroll(top,instant);return}
+      setScroll(Math.min(bottom-th,ch-th),instant);
     }
-    function settle(){revealConversation();setTimeout(revealConversation,80);setTimeout(revealConversation,220)}
-    if(calm()){settle();return}
+    function settle(instant){revealConversation(instant);if(!instant)setTimeout(revealConversation,220)}
+    if(calm()){settle(true);setTimeout(function(){settle(true)},120);addEventListener('load',function(){settle(true)});return}
     // hodiny, které běží jen když je okno vidět
-    var clock=0,last=0,visible=false,waiters=[],raf=0,scrollT=0,gen=0;
+    var clock=0,last=0,visible=false,waiters=[],raf=0,gen=0;
     function tick(t){if(!last)last=t;var dt=Math.min(800,t-last);last=t;clock+=dt;
       for(var i=waiters.length-1;i>=0;i--)if(clock>=waiters[i].at){var w=waiters.splice(i,1)[0];w.fn()}
-      var cur=thread.scrollTop;if(Math.abs(scrollT-cur)>.5)thread.scrollTop=cur+(scrollT-cur)*.16;
       raf=visible?requestAnimationFrame(tick):0}
-    function wait(ms){var g=gen;return new Promise(function(res,rej){waiters.push({at:clock+ms,fn:function(){g===gen?res():rej('x')}})})}
+    // Časová osa podle termínů (ne „od teď“): když se snímek zpozdí, písmena / slova doženou plán
+    // ve stejném snímku místo zpomalení. Větší výpadek (>250 ms) se nedohání, aby nic neskočilo.
+    var due=0;
+    function wait(ms){var g=gen;if(clock-due>250)due=clock;due+=ms;var at=due;
+      if(clock>=at)return Promise.resolve();
+      return new Promise(function(res,rej){waiters.push({at:at,fn:function(){g===gen?res():rej('x')}})})}
     function start(){if(!raf){last=0;raf=requestAnimationFrame(tick)}}
     new IntersectionObserver(function(es){visible=es[0].isIntersecting&&!document.hidden;if(visible)start()},{rootMargin:'80px'}).observe(el);
     document.addEventListener('visibilitychange',function(){visible=!document.hidden&&visible;if(!document.hidden){var r=el.getBoundingClientRect();visible=r.bottom>0&&r.top<innerHeight;if(visible)start()}});
     function cls(c,on){el.classList.toggle(c,on)}
-    function follow(node){var tr=thread.getBoundingClientRect(),nr=node.getBoundingClientRect();var need=nr.bottom-tr.bottom+28;if(need>0)scrollT=Math.min(thread.scrollHeight-thread.clientHeight,thread.scrollTop+need)}
+    // Pozice slov se při odkrývání nemění (mění se jen opacity) – změřit jednou, pak už nečíst layout.
+    var wb=null,wTh=0,wMax=0;
+    function measureWords(words){var cr=col.getBoundingClientRect();wTh=thread.clientHeight;wMax=maxScroll();wb=words.map(function(w){return w.getBoundingClientRect().bottom-cr.top})}
+    function follow(i){if(!wb)return;var y=wb[i]+28-wTh;if(y>scrollT)setScroll(Math.min(wMax,y))}
     function moveCursor(target,dx,dy){var er=el.getBoundingClientRect(),r=target.getBoundingClientRect();
       cursor.style.transform='translate('+(r.left-er.left+(dx||r.width*.5))+'px,'+(r.top-er.top+(dy||r.height*.55))+'px)'}
     function setModel(use,name){pillM.setAttribute('href','#em-'+use);pillT.textContent=name}
     function reset(){
       ['st-sent','st-ans','st-done','is-think','is-picker','has-text','is-typing','is-fade'].forEach(function(c){cls(c,false)});
-      cls('st-empty',true);typed.textContent='';thread.scrollTop=0;scrollT=0;
+      cls('st-empty',true);typed.textContent='';setScroll(0,true);wb=null;
       mpT.textContent='Auto-model';mpIc.innerHTML=mpOrig;
       rows.forEach(function(r,i){r.classList.toggle('on',i===0)});
       if(cursor)cursor.style.opacity=0;
@@ -80,18 +92,19 @@
     var idx=0;
     async function run(){
       var s=scripts[idx%scripts.length];idx++;
-      reset();userP.textContent=s.p;md.innerHTML=s.a;var words=wrapWords(md);setModel(s.m,s.n);
+      due=clock;reset();userP.textContent=s.p;md.innerHTML=s.a;var words=wrapWords(md);setModel(s.m,s.n);
       await wait(kind==='hero'?900:1200);
       cls('is-typing',true);
-      for(var c=1;c<=s.p.length;c++){typed.textContent=s.p.slice(0,c);if(c===1)cls('has-text',true);await wait(s.p[c-1]===' '?38:22+Math.random()*30)}
+      var tn=document.createTextNode('');typed.textContent='';typed.appendChild(tn);
+      for(var c=0;c<s.p.length;c++){tn.appendData(s.p[c]);if(c===0)cls('has-text',true);await wait(s.p[c]===' '?38:22+Math.random()*30)}
       await wait(450);cls('is-typing',false);
       send.classList.add('is-press');await wait(160);send.classList.remove('is-press');
       typed.textContent='';cls('has-text',false);cls('st-empty',false);cls('st-sent',true);
       await wait(550);cls('st-ans',true);cls('is-think',true);
       await wait(1100);cls('is-think',false);
-      var blocks=[];
+      if(col)measureWords(words);
       for(var i=0;i<words.length;i++){var w=words[i];w.classList.add('on');var li=w.closest('li');if(li&&!li.classList.contains('on'))li.classList.add('on');
-        if(i%3===0)follow(w);await wait(32+Math.random()*44+(/[.:,]$/.test(w.textContent)?90:0))}
+        follow(i);await wait(32+Math.random()*44+(/[.:,]$/.test(w.textContent)?90:0))}
       await wait(250);cls('st-done',true);settle();
       if(s.picker&&rows.length){
         await wait(1500);

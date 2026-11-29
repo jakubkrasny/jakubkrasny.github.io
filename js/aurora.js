@@ -78,10 +78,18 @@
   ' gl_FragColor=vec4(col,1.);',
   '}'].join('\n');
 
-  function sh(type,src){var s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS)){console.warn(gl.getShaderInfoLog(s));return null}return s}
-  var v=sh(gl.VERTEX_SHADER,vs),f=sh(gl.FRAGMENT_SHADER,fs);if(!v||!f)return;
+  /* Kompilace na pozadí (KHR_parallel_shader_compile), ať první dotyk / scroll nezamrzne hlavní vlákno. */
+  var par=gl.getExtension('KHR_parallel_shader_compile');
+  function sh(type,src){var s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);return s}
+  var v=sh(gl.VERTEX_SHADER,vs),f=sh(gl.FRAGMENT_SHADER,fs);
   var pr=gl.createProgram();gl.attachShader(pr,v);gl.attachShader(pr,f);gl.linkProgram(pr);
-  if(!gl.getProgramParameter(pr,gl.LINK_STATUS))return;
+  function linked(){
+    if(!gl.getProgramParameter(pr,gl.LINK_STATUS)){console.warn(gl.getShaderInfoLog(f)||gl.getProgramInfoLog(pr));return}
+    setup();
+  }
+  if(par){(function poll(){if(gl.isContextLost())return;if(gl.getProgramParameter(pr,par.COMPLETION_STATUS_KHR))linked();else requestAnimationFrame(poll)})()}
+  else linked();
+  function setup(){
   gl.useProgram(pr);
   var buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
   var loc=gl.getAttribLocation(pr,'p');gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
@@ -91,7 +99,8 @@
   var scale=mobile?0.42:0.55;
   var W=0,H=0;
   function resize(){
-    var dpr=Math.min(window.devicePixelRatio||1,2);
+    /* Aurora je měkká: vyšší než 1,5× DPR nepřidá viditelnou ostrost, jen zatíží GPU (iPhone má 3×). */
+    var dpr=Math.min(window.devicePixelRatio||1,1.5);
     W=Math.max(2,Math.round(innerWidth*dpr*scale));H=Math.max(2,Math.round(innerHeight*dpr*scale));
     cv.width=W;cv.height=H;gl.viewport(0,0,W,H);gl.uniform2f(U.uRes,W,H);
   }
@@ -102,6 +111,7 @@
   addEventListener('pointermove',function(e){tmx=e.clientX/innerWidth;tmy=1-e.clientY/innerHeight},{passive:true});
 
   var start=performance.now(),last=start,running=true,frames=0,slow=0;
+  var FRAME=mobile?1000/30:0;  // ~30 fps na mobilu, rovnoměrně (i na 120Hz displeji)
   function calm(){return root.classList.contains('calm')}
   function draw(now){
     var t=(now-start)/1000;
@@ -118,8 +128,9 @@
   function loop(now){
     if(!running)return;
     // automatické snížení rozlišení na slabém zařízení
-    if(mobile&&now-last<30){requestAnimationFrame(loop);return}  // ~30 fps na mobilu
-    var dt=now-last;last=now;frames++;
+    var dt=now-last;
+    if(FRAME&&dt<FRAME-5){requestAnimationFrame(loop);return}
+    last=FRAME&&dt<FRAME*1.5?last+FRAME:now;frames++;
     if(frames>20&&frames<200){if(dt>40)slow++;if(slow>25&&scale>0.3){scale=0.3;resize();slow=-999}}
     draw(now);
     if(!calm())requestAnimationFrame(loop);else running=false;
@@ -127,9 +138,13 @@
   api.frame=function(){draw(performance.now())};
   api.wake=function(){if(!running&&!calm()&&!document.hidden){running=true;last=performance.now();requestAnimationFrame(loop)}else if(calm()){draw(performance.now())}};
   document.addEventListener('visibilitychange',function(){if(document.hidden){running=false}else api.wake()});
-  addEventListener('scroll',function(){api.scroll=scrollY/Math.max(1,document.documentElement.scrollHeight-innerHeight);if(calm())draw(performance.now())},{passive:true});
+  /* Výšku stránky necháme v mezipaměti – čtení scrollHeight ve scroll handleru vynucovalo přepočet layoutu. */
+  var maxS=1;function measure(){maxS=Math.max(1,document.documentElement.scrollHeight-innerHeight)}
+  measure();addEventListener('resize',measure);if(window.ResizeObserver)new ResizeObserver(measure).observe(document.body);
+  addEventListener('scroll',function(){api.scroll=scrollY/maxS;if(calm())draw(performance.now())},{passive:true});
 
   function go(){draw(performance.now());wrap.classList.add('is-live');api.ready=true;if(!calm())requestAnimationFrame(loop);else running=false}
   go();
+  } /* setup */
   } /* startGL */
 })();

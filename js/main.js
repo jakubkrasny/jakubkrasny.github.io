@@ -40,15 +40,26 @@
     rv.observe(el);
   });
 
+  /* ---------- Výkon: CSS animace mimo obrazovku pozastavit (rotující rámečky, záře, přechody v textu) ---------- */
+  if(!calm()&&'IntersectionObserver' in window){
+    var pio=new IntersectionObserver(function(es){es.forEach(function(e){e.target.classList.toggle('anim-pause',!e.isIntersecting)})},{rootMargin:'120px 0px'});
+    $$('main section, .site-footer').forEach(function(s){pio.observe(s)});
+  }
+
   /* ---------- Hlavička, navigace, dock ---------- */
   var header=$('.site-header'),dock=$('#dock'),hero=$('#uvod'),book=$('#rezervace');
   var navLinks=$$('.nav a');
-  function onScroll(){
-    var y=scrollY;
-    header.classList.toggle('is-scrolled',y>30);
-    if(dock){var hb=hero.getBoundingClientRect().bottom,bt=book.getBoundingClientRect().top;dock.classList.toggle('show',hb<0&&bt>innerHeight*.6)}
+  /* Scroll handler jen čte scrollY; polohy sekcí hlídá IntersectionObserver (žádné vynucené přepočty layoutu při scrollu). */
+  if('IntersectionObserver' in window){
+    var sent=document.createElement('div');sent.setAttribute('aria-hidden','true');sent.style.cssText='position:absolute;left:0;top:0;width:1px;height:31px;pointer-events:none;visibility:hidden';
+    document.body.appendChild(sent);
+    new IntersectionObserver(function(es){header.classList.toggle('is-scrolled',!es[0].isIntersecting)}).observe(sent);
+  }else{var onScroll=function(){header.classList.toggle('is-scrolled',scrollY>30)};addEventListener('scroll',onScroll,{passive:true});onScroll()}
+  if(dock&&hero&&book){
+    var heroGone=false,bookNear=false,syncDock=function(){dock.classList.toggle('show',heroGone&&!bookNear)};
+    new IntersectionObserver(function(es){var e=es[0];heroGone=!e.isIntersecting&&e.boundingClientRect.bottom<=0;syncDock()}).observe(hero);
+    new IntersectionObserver(function(es){var e=es[0];bookNear=e.isIntersecting||e.boundingClientRect.top<0;syncDock()},{rootMargin:'0px 0px -40% 0px'}).observe(book);
   }
-  addEventListener('scroll',onScroll,{passive:true});onScroll();
   var secIO=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){var id=e.target.id;navLinks.forEach(function(a){a.classList.toggle('is-active',a.getAttribute('href')==='#'+id)})}})},{rootMargin:'-45% 0px -50% 0px'});
   navLinks.forEach(function(a){var s=$(a.getAttribute('href'));if(s)secIO.observe(s)});
 
@@ -62,10 +73,14 @@
   if(finePointer&&!calm()){
     var sx=-999,sy=-999,tx=-999,ty=-999;
     addEventListener('pointermove',function(e){tx=e.clientX;ty=e.clientY},{passive:true});
-    (function raf(){sx+=(tx-sx)*.18;sy+=(ty-sy)*.18;if(spot)spot.style.transform='translate3d('+sx+'px,'+sy+'px,0)';
-      if(mascot&&pupils.length){var r=mascot.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,dx=tx-cx,dy=ty-cy,d=Math.hypot(dx,dy)||1,m=Math.min(3.2,d/60);
+    /* Smyčka běží jen při pohybu myši; polohu maskota čte jen když je vidět. */
+    var mvis=false,mr=null,spinning=false,ptx=null,pty=null;
+    if(mascot&&pupils.length){new IntersectionObserver(function(es){mvis=es[0].isIntersecting;mr=null}).observe(mascot);addEventListener('scroll',function(){mr=null;if(mvis&&!spinning){spinning=true;requestAnimationFrame(raf)}},{passive:true});addEventListener('resize',function(){mr=null})}
+    function raf(){sx+=(tx-sx)*.18;sy+=(ty-sy)*.18;if(spot)spot.style.transform='translate3d('+sx+'px,'+sy+'px,0)';
+      if(mvis&&(mr===null||tx!==ptx||ty!==pty)){if(!mr)mr=mascot.getBoundingClientRect();ptx=tx;pty=ty;var cx=mr.left+mr.width/2,cy=mr.top+mr.height/2,dx=tx-cx,dy=ty-cy,d=Math.hypot(dx,dy)||1,m=Math.min(3.2,d/60);
         pupils.forEach(function(p){p.style.transform='translate('+(dx/d*m)+'px,'+(dy/d*m)+'px)'})}
-      requestAnimationFrame(raf)})();
+      if(Math.abs(tx-sx)>.3||Math.abs(ty-sy)>.3)requestAnimationFrame(raf);else spinning=false}
+    addEventListener('pointermove',function(){if(!spinning){spinning=true;requestAnimationFrame(raf)}},{passive:true});
     $$('.magnetic').forEach(function(b){
       b.addEventListener('pointermove',function(e){var r=b.getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2;b.style.transform='translate('+x*.18+'px,'+y*.28+'px)';var s=b.querySelector('span');if(s)s.style.transform='translate('+x*.08+'px,'+y*.1+'px)'});
       b.addEventListener('pointerleave',function(){b.style.transform='';var s=b.querySelector('span');if(s)s.style.transform=''});
