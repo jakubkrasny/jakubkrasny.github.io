@@ -1,0 +1,39 @@
+# Pro KOŘEN webu (jakubkrasny.cz/robots.txt).
+# Nasadit až při přepnutí v3 na hlavní adresu. Do /v3/ náhledu tento soubor nedávat.
+#
+# /v2/ a /nabor/ (a po přepnutí přesměrování z /v3/) mají v HTML noindex;
+# vyhledávač ho musí vidět, proto je tu neblokujeme.
+#
+# Přehled obsahu webu pro jazykové modely: https://jakubkrasny.cz/llms.txt
+
+User-agent: *
+Allow: /
+
+User-agent: GPTBot
+Allow: /
+
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: Claude-SearchBot
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+User-agent: Applebot-Extended
+Allow: /
+
+User-agent: Bingbot
+Allow: /
+
+Sitemap: https://jakubkrasny.cz/sitemap.xml
