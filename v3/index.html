@@ -3,11 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<!-- NÁHLED: noindex, dokud Jakub neřekne „přepni“. Při přepnutí na kořen webu smazat tento řádek a odkomentovat canonical níže. -->
+<!-- SEO-SWITCH: náhled /v3/ zůstává noindex, dokud Jakub neřekne „přepni“.
+     Při přepnutí na kořen: smazat meta robots, odkomentovat canonical,
+     v og:url, og:image, twitter:image a JSON-LD image nahradit /v3/ za kořen.
+     Postup: /workspace/v3-new/deploy-notes/switch-seo.md -->
 <meta name="robots" content="noindex,nofollow">
 <!-- <link rel="canonical" href="https://jakubkrasny.cz/"> -->
 <title>Jakub Krásný · bezplatná AI konzultace pro firmy | Everbot</title>
 <meta name="description" content="Bezplatná online konzultace, 45 minut. Jakub Krásný, AI konzultant a obchodní partner Everbotu, vám na vašich úkolech ukáže, kde vám AI ve firmě ušetří čas i peníze. Termín platí až po jeho potvrzení.">
+<meta name="author" content="Jakub Krásný">
 <meta name="theme-color" content="#05070b">
 <meta name="color-scheme" content="dark">
 <meta property="og:type" content="website">
@@ -21,9 +25,13 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Jakub Krásný – bezplatná AI konzultace, 45 minut online">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Ukážu vám, jak AI ve vaší firmě ušetří čas i peníze">
+<meta name="twitter:description" content="Bezplatná konzultace · 45 minut · online. Termín potvrzuji osobně telefonem.">
+<meta name="twitter:image" content="https://jakubkrasny.cz/v3/img/og.jpg">
+<meta name="twitter:image:alt" content="Jakub Krásný – bezplatná AI konzultace, 45 minut online">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png" sizes="180x180">
 <link rel="preload" href="fonts/dm-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/dm-sans-latin-ext.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preconnect" href="https://app.cal.com">
@@ -33,7 +41,143 @@
 (function(){var d=document.documentElement;d.classList.add('js');try{if(localStorage.getItem('calm')==='1')d.classList.add('calm')}catch(e){}if(matchMedia('(prefers-reduced-motion: reduce)').matches)d.classList.add('calm')})();
 </script>
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"Person","name":"Jakub Krásný","jobTitle":"AI konzultant","image":"https://jakubkrasny.cz/v3/img/portret-960.jpg","url":"https://jakubkrasny.cz/","email":"mailto:jakub.krasny@everbot.ai","telephone":"+420733173863","worksFor":{"@type":"Organization","name":"Everbot s.r.o.","url":"https://everbot.ai"}}
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://jakubkrasny.cz/#website",
+      "url": "https://jakubkrasny.cz/",
+      "name": "Jakub Krásný",
+      "inLanguage": "cs",
+      "publisher": {
+        "@id": "https://jakubkrasny.cz/#jakub"
+      }
+    },
+    {
+      "@type": "Person",
+      "@id": "https://jakubkrasny.cz/#jakub",
+      "name": "Jakub Krásný",
+      "url": "https://jakubkrasny.cz/",
+      "image": "https://jakubkrasny.cz/v3/img/portret-960.jpg",
+      "jobTitle": "AI konzultant",
+      "description": "AI konzultant a nezávislý obchodní partner Everbot s.r.o. Firmám ukazuje, jak umělou inteligenci používat v praxi.",
+      "email": "mailto:jakub.krasny@everbot.ai",
+      "telephone": "+420733173863",
+      "identifier": {
+        "@type": "PropertyValue",
+        "propertyID": "IČO",
+        "value": "22575499"
+      },
+      "affiliation": {
+        "@type": "Organization",
+        "name": "Everbot s.r.o.",
+        "url": "https://everbot.ai",
+        "description": "Nezávislý obchodní partner"
+      },
+      "knowsAbout": [
+        "umělá inteligence",
+        "Everbot",
+        "AI konzultace pro firmy",
+        "AI v marketingu",
+        "AI v obchodu"
+      ],
+      "knowsLanguage": "cs",
+      "sameAs": [
+        "https://www.linkedin.com/in/jakub-kr%C3%A1sn%C3%BD-44724617a"
+      ]
+    },
+    {
+      "@type": [
+        "Service",
+        "ProfessionalService"
+      ],
+      "@id": "https://jakubkrasny.cz/#konzultace",
+      "name": "Bezplatná AI konzultace",
+      "description": "Online konzultace, 45 minut. Jakub Krásný na vašich úkolech ukáže, kde vám AI ve firmě ušetří čas. Termín platí až po jeho potvrzení telefonem. Konzultace je zdarma a bez závazku.",
+      "url": "https://jakubkrasny.cz/#rezervace",
+      "provider": {
+        "@id": "https://jakubkrasny.cz/#jakub"
+      },
+      "availableChannel": {
+        "@type": "ServiceChannel",
+        "serviceUrl": "https://jakubkrasny.cz/#rezervace",
+        "availableLanguage": "cs"
+      },
+      "termsOfService": "https://jakubkrasny.cz/soukromi/",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "CZK",
+        "description": "Konzultace je zdarma a bez závazku. Trvá 45 minut, online."
+      }
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://jakubkrasny.cz/#otazky",
+      "url": "https://jakubkrasny.cz/#otazky",
+      "inLanguage": "cs",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Je to zdarma? Zaváže mě termín?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Konzultace je zdarma a bez závazku. Rezervace platí až po mém potvrzení, předtím vám zavolám."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Jak dlouho konzultace trvá?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "45 minut. Online. Termín si vyberete v kalendáři a já ho ještě potvrdím telefonem."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Co se na hovoru stane?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Probereme, čím se zabýváte a kde ztrácíte čas. Živě ukážu, jak s tím AI pomůže na vašem úkolu. Odejdete s plánem, kde začít."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Musím se na konzultaci připravit?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Nic zvláštního. Začneme tím, čím se zabýváte a kde ztrácíte nejvíc času. Když budete mít po ruce konkrétní úkol, ukážu vám to rovnou na něm."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Už máme ChatGPT nebo Gemini?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Everbot dává víc modelů, šablony, grafiku, video a českou podporu na jedno místo. Na everbot.ai uvádějí, že se jejich modely neučí na datech zákazníků, na rozdíl od aplikací typu ChatGPT. Rozdíl uvidíte na svém úkolu."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Kolik stojí Everbot?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Ceník najdete na https://everbot.ai/cenik. Konzultace samotná je zdarma."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Co se stane s mými údaji?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Použiji je k domluvě a vyřízení konzultace. Kdo je zpracovává a jaká máte práva, najdete v zásadách ochrany osobních údajů na https://jakubkrasny.cz/soukromi/."
+          }
+        }
+      ]
+    }
+  ]
+}
 </script>
 </head>
 <body>
@@ -283,7 +427,7 @@
           <picture>
             <source type="image/avif" srcset="img/portret-480.avif 480w, img/portret-720.avif 720w, img/portret-960.avif 960w, img/portret-1200.avif 1200w" sizes="(max-width: 900px) min(460px, calc(100vw - 40px)), (max-width: 1240px) 44vw, 540px">
             <source type="image/webp" srcset="img/portret-480.webp 480w, img/portret-720.webp 720w, img/portret-960.webp 960w, img/portret-1200.webp 1200w" sizes="(max-width: 900px) min(460px, calc(100vw - 40px)), (max-width: 1240px) 44vw, 540px">
-            <img class="portrait-photo" src="img/portret-720.jpg" srcset="img/portret-480.jpg 480w, img/portret-720.jpg 720w, img/portret-960.jpg 960w, img/portret-1200.jpg 1200w" sizes="(max-width: 900px) min(460px, calc(100vw - 40px)), (max-width: 1240px) 44vw, 540px" alt="Jakub Krásný s mikrofonem na pódiu, za ním plný sál" width="1200" height="1440" loading="lazy" decoding="async">
+            <img class="portrait-photo" src="img/portret-720.jpg" srcset="img/portret-480.jpg 480w, img/portret-720.jpg 720w, img/portret-960.jpg 960w, img/portret-1200.jpg 1200w" sizes="(max-width: 900px) min(460px, calc(100vw - 40px)), (max-width: 1240px) 44vw, 540px" alt="Portrét Jakuba Krásného" width="1200" height="1440" loading="lazy" decoding="async">
           </picture>
           <span class="pf-sheen" aria-hidden="true"></span>
         </div>
@@ -396,9 +540,9 @@
       <div class="bigs reveal">
         <p class="bigs-t">Everbotu důvěřují i velké značky</p>
         <ul class="bigrow">
-          <li><img src="img/brands/kaufland.svg" alt="Kaufland" width="204" height="40"></li>
-          <li><img src="img/brands/shoptet.svg" alt="Shoptet" width="153" height="40"></li>
-          <li><img src="img/brands/adastra.svg" alt="Adastra" width="282" height="40"></li>
+          <li><img src="img/brands/kaufland.svg" alt="Kaufland" width="204" height="40" loading="lazy" decoding="async"></li>
+          <li><img src="img/brands/shoptet.svg" alt="Shoptet" width="153" height="40" loading="lazy" decoding="async"></li>
+          <li><img src="img/brands/adastra.svg" alt="Adastra" width="282" height="40" loading="lazy" decoding="async"></li>
         </ul>
       </div>
       <!--
