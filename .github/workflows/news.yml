@@ -1,7 +1,5 @@
 name: Aktualizace novinek z Everbotu
 on:
-  schedule:
-    - cron: '17 5 * * *'
   workflow_dispatch:
 permissions:
   contents: write
