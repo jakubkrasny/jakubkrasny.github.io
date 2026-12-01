@@ -15,19 +15,17 @@
     startGL();
   }
   api.start=boot;
-  /* Kompilace shaderu je na softwarovém GPU drahá — až po prvním vykreslení textu (LCP),
-     nebo hned při pohybu myši / scrollu, ať pozadí přijde, jakmile ho návštěvník „aktivuje“. */
+  /* Aurora startuje sama hned po načtení, bez čekání na dotyk či scroll (na iPhonu jinak zůstalo
+     vidět jen statické CSS pozadí, dokud uživatel nehnul stránkou). Kompilace shaderu je dlouhý úkol,
+     proto až po prvním vykreslení textu: DOMContentLoaded -> snímek -> další snímek -> boot.
+     Interakce spustí start dřív, pokud přijde první. */
   function arm(){
     var go=function(){requestAnimationFrame(function(){setTimeout(boot,0)})};
-    addEventListener('pointerdown',go,{once:true,passive:true});
-    addEventListener('pointermove',go,{once:true,passive:true});
-    addEventListener('scroll',go,{once:true,passive:true});
-    addEventListener('keydown',go,{once:true,passive:true});
-    addEventListener('touchstart',go,{once:true,passive:true});
-    /* Bez časového spouštěče: kompilace shaderu je dlouhý úkol a nesmí zdržet LCP.
-       CSS gradient je vidět hned; živá aurora naskočí při prvním pohybu nebo scrollu. */
+    ['pointerdown','pointermove','scroll','keydown','touchstart'].forEach(function(n){addEventListener(n,go,{once:true,passive:true})});
+    var auto=function(){requestAnimationFrame(function(){requestAnimationFrame(function(){setTimeout(boot,0)})})};
+    if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',auto);else auto();
   }
-  if(document.readyState==='complete')arm();else addEventListener('load',arm);
+  arm();
   function startGL(){
   var gl=cv.getContext('webgl',{antialias:false,alpha:false,depth:false,stencil:false,powerPreference:'low-power',preserveDrawingBuffer:false});
   if(!gl) return;
