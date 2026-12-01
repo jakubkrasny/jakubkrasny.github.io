@@ -117,6 +117,7 @@ html.calm .spot{display:none}
 .split .w{display:inline-block;will-change:transform}
 .anim-pause,.anim-pause *,.anim-pause *::before,.anim-pause *::after{animation-play-state:paused!important}
 html.js:not(.calm) .split .w{animation:wordIn .9s var(--ease) both;animation-delay:calc(var(--i) * 45ms)}
+html.js:not(.calm):not(.go) .split .w{animation-play-state:paused}
 @keyframes wordIn{from{transform:translateY(.35em);opacity:.0;filter:blur(8px)}to{transform:none;opacity:1;filter:none}}
 
 /* živé okno */

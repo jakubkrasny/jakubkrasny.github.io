@@ -18,6 +18,7 @@
 
   /* ---------- Nadpis po slovech (text zůstává v HTML) ---------- */
   $$('.split').forEach(function(el){
+    if(el.hasAttribute('data-split'))return; /* slova už jsou v HTML, animace běží od prvního vykreslení bez poskoku */
     var i=0;
     (function walk(node){
       Array.prototype.slice.call(node.childNodes).forEach(function(n){
